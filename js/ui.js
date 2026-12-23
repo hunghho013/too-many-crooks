@@ -1,4 +1,4 @@
-import * as E from './engine.js?v=2';
+import * as E from './engine.js?v=3';
 import { Room, T } from './room.js';
 import { connect } from './net.js';
 import { crook, place, tool, gift, lights } from './art.js?v=2';
@@ -68,7 +68,7 @@ function home(error = '') {
   put($('top'), '');
   put($('tray'), '');
   put($('main'), `
-    <div class="hero"><h1>Too<br>many<br>crooks</h1><div class="gang">${gang}</div></div>
+    <div class="hero"><h1>Too<br>many<br>santas</h1><div class="gang">${gang}</div></div>
     <form class="form stack" id="join">
       <p>${code ? `You’re invited to room <strong>${code}</strong>.` : 'Rob Santa’s village on Christmas Eve. For 3 to 8 friends, each on their own phone.'}</p>
       <div><label for="name">Your name</label><input id="name" maxlength="12" autocomplete="off" autocapitalize="words" enterkeyhint="go" value="${esc(me.name)}"></div>
@@ -172,7 +172,7 @@ function lobby(s) {
   put($('top'), `${offline()}<div class="bar"><button class="link" type="button" data-act="leave" data-k="leave">Leave</button><button class="link" type="button" data-act="help" data-k="help">How to play</button></div>`);
   put($('main'), `<div class="stack">
     <div class="ticket"><p class="label">Room code</p><div class="num">${code}</div>${btn('share', 'Send the link to friends')}</div>
-    <div><h2>${s.players.length === 1 ? 'Just you so far' : `${s.players.length} crooks are in`}</h2>
+    <div><h2>${s.players.length === 1 ? 'Just you so far' : `${s.players.length} Santas are in`}</h2>
       <div class="crew">${seats(s, { cash: false })}${'<div class="empty"></div>'.repeat(empty)}</div></div>
     ${room.player ? '' : '<p>This room is full, so you’re watching.</p>'}
     <div class="opts"><span><strong>Computer players</strong><br><span class="soft">Fill empty seats</span></span>
@@ -343,7 +343,7 @@ async function share() {
   const url = `${location.origin}${location.pathname}#${code}`;
   const text = 'We’re robbing Santa’s village. Join on your phone:';
   if (navigator.share && matchMedia('(pointer: coarse)').matches) {
-    try { await navigator.share({ title: 'Too Many Crooks', text, url }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.share({ title: 'Too Many Santas', text, url }); return; } catch (e) { if (e.name === 'AbortError') return; }
   }
   try {
     await navigator.clipboard.writeText(url);

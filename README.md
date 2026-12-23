@@ -1,4 +1,4 @@
-# Too Many Crooks
+# Too Many Santas
 
 It's Christmas Eve and you're robbing Santa's village. A bluffing game for 3 to 8 friends, best with 5 to 7. Everyone plays on their own phone. No app, no sign-up, about 10 minutes.
 

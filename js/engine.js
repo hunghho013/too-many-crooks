@@ -21,7 +21,7 @@ const freshStats = () => ({ told: 0, lies: 0, clash: 0, solo: 0, amb: 0, best: 0
 export function addPlayer(s, { id, name, av = 0, bot = false }) {
   if (find(s, id)) return find(s, id);
   if (s.players.length >= MAX_PLAYERS) return null;
-  const base = (String(name || '').trim() || 'Crook').slice(0, 12);
+  const base = (String(name || '').trim() || 'Santa').slice(0, 12);
   let unique = base;
   for (let n = 2; s.players.some((p) => p.name.toLowerCase() === unique.toLowerCase()); n++) unique = `${base} ${n}`;
   const taken = new Set(s.players.map((p) => p.av));
