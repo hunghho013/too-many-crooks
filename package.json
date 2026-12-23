@@ -1,0 +1,10 @@
+{
+  "name": "too-many-crooks",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/engine.test.js test/room.test.js",
+    "balance": "node test/balance.js",
+    "live": "node test/live.js"
+  }
+}
