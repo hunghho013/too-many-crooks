@@ -1,6 +1,6 @@
 # Too Many Crooks
 
-A bluffing heist game for 3 to 8 friends, best with 5 to 7. Everyone plays on their own phone. No app, no sign-up, about 10 minutes.
+It's Christmas Eve and you're robbing Santa's village. A bluffing game for 3 to 8 friends, best with 5 to 7. Everyone plays on their own phone. No app, no sign-up, about 10 minutes.
 
 **Play: https://hunghho013.github.io/too-many-crooks/**
 
@@ -12,21 +12,21 @@ A bluffing heist game for 3 to 8 friends, best with 5 to 7. Everyone plays on th
 
 ## Rules
 
-There are eight jobs. Most money at the end wins.
+There are eight jobs. Most presents at the end wins.
 
-- Each job, everyone secretly picks a vault at the same time.
-- Alone at a vault, you take all the loot. If anyone else is there, you clash and nobody gets paid.
-- Loot nobody takes stays in the vault, and more is added next time.
+- Each job, everyone secretly picks a place to rob at the same time.
+- Alone, you take all the presents. If anyone else is there, you clash and nobody gets anything.
+- Presents nobody takes stay put, and more are added next time.
 - Before locking in, you can tell everyone where you're going. You're allowed to lie.
-- New loot is doubled on the last job.
+- New presents are doubled on the last job.
 
 Each player has three gadgets. Each works once per game, one per job.
 
 | Gadget | What it does |
 | --- | --- |
-| Crowbar | If you clash, you take the loot anyway. Two crowbars cancel out. |
-| Duffel | If you're alone at the vault, your haul is doubled. |
-| Ambush | Hide outside. If someone cracks this vault, you steal what they took. |
+| Candy cane | If you clash, hook the presents anyway. Two candy canes cancel out. |
+| Sack | If you're the only one there, your haul is doubled. |
+| Snowman | Hide outside as a snowman. If someone gets away with presents here, you steal them. |
 
 ## Good to know
 

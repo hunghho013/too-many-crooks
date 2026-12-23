@@ -4,8 +4,8 @@ export const MAX_PLAYERS = 8;
 export const MIN_PLAYERS = 3;
 export const ROUNDS = 8;
 export const GEAR = ['crowbar', 'duffel', 'ambush'];
-export const VAULTS = ['Bank', 'Casino', 'Museum', 'Jeweller', 'Penthouse', 'Night train', 'Docks'];
-const BOT_NAMES = ['Lefty', 'Duchess', 'Knuckles', 'Whisper', 'Biscuit', 'Two-Tone', 'Magpie', 'Slim'];
+export const VAULTS = ['Workshop', 'Stables', 'Sweet shop', 'Post office', 'Bakery', 'Snow train', 'Sleigh'];
+const BOT_NAMES = ['Jingle', 'Tinsel', 'Nutmeg', 'Figgy', 'Holly', 'Flurry', 'Humbug', 'Crumbs'];
 const TIERS = [1, 2, 3, 4, 6, 7, 8];
 
 export function newState() {

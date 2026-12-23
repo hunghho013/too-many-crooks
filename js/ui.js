@@ -1,21 +1,23 @@
-import * as E from './engine.js';
+import * as E from './engine.js?v=2';
 import { Room, T } from './room.js';
 import { connect } from './net.js';
-import { crook, place, tool } from './art.js';
+import { crook, place, tool, gift, lights } from './art.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const money = (n) => '$' + n.toLocaleString('en-US');
+const num = (n) => n.toLocaleString('en-US');
+const gifts = (n) => `${gift}${num(n)}`;
+const count = (n) => `${num(n)} presents`;
 const and = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
 const the = (v) => `the ${E.VAULTS[v][0].toLowerCase()}${E.VAULTS[v].slice(1)}`;
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 
 const GEAR = {
-  crowbar: { name: 'Crowbar', does: 'If you clash, you take the loot anyway. Two crowbars cancel out.' },
-  duffel: { name: 'Duffel', does: 'If you’re alone at the vault, your haul is doubled.' },
-  ambush: { name: 'Ambush', does: 'Hide outside. If someone cracks this vault, you steal what they took.' },
+  crowbar: { name: 'Candy cane', does: 'If you clash, hook the presents anyway. Two candy canes cancel out.' },
+  duffel: { name: 'Sack', does: 'If you’re the only one there, your haul is doubled.' },
+  ambush: { name: 'Snowman', does: 'Hide outside as a snowman. If someone gets away with presents here, you steal them.' },
 };
-const LINES = ['Stay away from mine', 'Trust me', 'Liar!', 'I dare you', 'Let’s split up', 'Not me', 'Get the leader', 'Too easy', 'Hurry up', 'Sorry. Not sorry'];
+const LINES = ['Stay away from mine', 'Trust me', 'Liar!', 'You’re on the naughty list', 'Let’s split up', 'Ho ho no', 'Get the leader', 'Santa’s watching', 'Hurry up', 'Sorry. Not sorry'];
 const ALPHABET = 'BCDFGHJKLMNPQRSTVWXZ';
 
 // ---- Saved on this phone. ?p=2 gives a second identity, for testing in one browser. ----
@@ -52,6 +54,7 @@ const announce = (t) => { $('live').textContent = t; };
 function screen(name) {
   if (shown === name) return false;
   shown = name;
+  document.body.dataset.scene = name.replace(/[^a-z].*/, '');
   scrollTo(0, 0);
   return true;
 }
@@ -67,7 +70,7 @@ function home(error = '') {
   put($('main'), `
     <div class="hero"><h1>Too<br>many<br>crooks</h1><div class="gang">${gang}</div></div>
     <form class="form stack" id="join">
-      <p>${code ? `You’re invited to room <strong>${code}</strong>.` : 'A bluffing heist for 3 to 8 friends, each on their own phone. Takes about 10 minutes.'}</p>
+      <p>${code ? `You’re invited to room <strong>${code}</strong>.` : 'Rob Santa’s village on Christmas Eve. For 3 to 8 friends, each on their own phone.'}</p>
       <div><label for="name">Your name</label><input id="name" maxlength="12" autocomplete="off" autocapitalize="words" enterkeyhint="go" value="${esc(me.name)}"></div>
       <div><span class="label" id="fl">Your face</span><div class="faces" role="group" aria-labelledby="fl">${
         Array.from({ length: 8 }, (_, i) => `<button type="button" data-act="face" data-arg="${i}" data-k="face${i}" aria-pressed="${i === me.av}" aria-label="Face ${i + 1}">${crook(i)}</button>`).join('')}</div></div>
@@ -133,7 +136,7 @@ const face = (id) => { const p = E.find(room.state, id); return p ? crook(p.av) 
 function seats(s, { cash = true } = {}) {
   return s.players.map((p) => `<div class="seat ${p.locked && s.phase === 'pick' ? 'locked' : ''} ${p.on ? '' : 'away'} ${p.id === me.id ? 'me' : ''}">
     ${crook(p.av)}${p.locked && s.phase === 'pick' ? '<span class="tick" aria-label="locked in">✓</span>' : ''}
-    <span class="nm">${esc(p.name)}</span>${cash ? `<b>${p.cash < 10000 ? money(p.cash) : '$' + (p.cash / 1000).toFixed(1) + 'k'}</b>` : ''}</div>`).join('');
+    <span class="nm">${esc(p.name)}</span>${cash ? `<b>${p.cash < 10000 ? num(p.cash) : (p.cash / 1000).toFixed(1) + 'k'}</b>` : ''}</div>`).join('');
 }
 const offline = () => (offlineSince && Date.now() - offlineSince > 3500 ? '<div class="offline" role="status">Lost connection. Trying to reconnect…</div>' : '');
 
@@ -156,7 +159,7 @@ function render() {
     return;
   }
   document.body.dataset.mode = s.phase === 'reveal' || s.phase === 'end' ? 'lights' : 'night';
-  document.querySelector('meta[name=theme-color]').content = document.body.dataset.mode === 'lights' ? '#ffc72c' : '#211c63';
+  document.querySelector('meta[name=theme-color]').content = document.body.dataset.mode === 'lights' ? '#ffc83d' : '#0d4034';
   ({ lobby, pick, reveal, end })[s.phase](s);
 }
 
@@ -186,7 +189,7 @@ function pick(s) {
   const mine = room.intent.r?.key === key ? room.intent.r : null;
   if (sel.key !== key) sel = { key, v: mine?.lock?.v ?? null, g: mine?.lock?.g ?? null };
   const last = s.round === E.ROUNDS;
-  if (screen(`pick${key}`)) announce(last ? 'Last job. All new loot is doubled.' : `Job ${s.round} of ${E.ROUNDS}. Pick a vault.`);
+  if (screen(`pick${key}`)) announce(last ? 'Last job. All new presents are doubled.' : `Job ${s.round} of ${E.ROUNDS}. Pick a place to rob.`);
   const lock = mine?.lock;
   const claim = mine ? mine.claim : null;
 
@@ -197,10 +200,10 @@ function pick(s) {
     const told = s.players.filter((q) => (q.id === me.id && p ? claim : q.claim) === v);
     const kept = x.loot - x.fresh;
     return `<button type="button" class="vault" data-act="vault" data-arg="${v}" data-k="vault${v}" aria-pressed="${sel.v === v}" ${lock || !p ? 'disabled' : ''}>
-      ${place(v)}<span class="vn">${E.VAULTS[v]}</span><span class="num">${money(x.loot)}</span>
-      ${kept ? `<span class="left">${money(kept)} left from before</span>` : ''}
+      ${place(v)}<span class="vn">${E.VAULTS[v]}</span><span class="num">${gifts(x.loot)}</span>
+      ${kept ? `<span class="left">${num(kept)} left from before</span>` : ''}
       <span class="say">${told.map((q) => crook(q.av, `${esc(q.name)} says they’re going here`)).join('')}</span></button>`;
-  }).join('')}</div>${last ? '<p style="margin-top:12px"><strong>All new loot is doubled this time.</strong></p>' : ''}`);
+  }).join('')}</div>${last ? '<p style="margin-top:12px"><strong>All new presents are doubled this time.</strong></p>' : ''}`);
 
   if (!p) put($('tray'), '<p>This room is full, so you’re watching.</p>');
   else if (lock) {
@@ -208,8 +211,8 @@ function pick(s) {
     put($('tray'), `<p class="hint"><strong>Locked in: ${the(lock.v)}${lock.g ? `, using your ${GEAR[lock.g].name.toLowerCase()}` : ''}.</strong><br>${waiting.length ? `Waiting for ${and(waiting)}.` : 'Everyone’s in.'}</p>${btn('unlock', 'Change my mind', { cls: 'second' })}`);
   } else {
     const hint = sel.g ? GEAR[sel.g].does
-      : sel.v === null ? 'Tap a vault. Alone, you take it all. If you clash, nobody gets paid.'
-        : 'Faces on a vault are only what people say. They can lie, and so can you.';
+      : sel.v === null ? 'Tap a place to rob. Alone, you take it all. If you clash, nobody gets anything.'
+        : 'Faces show where people say they’re going. They can lie, and so can you.';
     put($('tray'), `<div class="gear" role="group" aria-label="Gadgets, one use each">${E.GEAR.map((g) =>
       `<button type="button" data-act="gear" data-arg="${g}" data-k="gear${g}" aria-pressed="${sel.g === g}" ${p.gear.includes(g) ? '' : 'disabled aria-label="' + GEAR[g].name + ', used"'}>${tool(g)}${GEAR[g].name}</button>`).join('')}</div>
       <p class="hint">${hint}</p>
@@ -230,21 +233,21 @@ function clock() {
 function outcome(r) {
   const names = (ids) => and(ids.map(you));
   const ids = r.crooks.map((c) => c.id);
-  if (!ids.length) return `${names(r.amb)} hid outside, but nobody came.`;
+  if (!ids.length) return `${names(r.amb)} hid as ${r.amb.length > 1 ? 'snowmen' : 'a snowman'}, but nobody came.`;
   if (!r.win) {
     const bars = r.crooks.filter((c) => c.g === 'crowbar').length;
-    return `${bars > 1 ? 'Crowbars cancel out. ' : ''}<span class="clash">Clash!</span> ${money(r.loot)} stays in the vault.`;
+    return `${bars > 1 ? 'Candy canes cancel out. ' : ''}<span class="clash">Clash!</span> ${count(r.loot)} stay put.`;
   }
   const g = r.crooks.find((c) => c.id === r.win).g;
-  const how = ids.length > 1 ? ' with a crowbar' : g === 'duffel' ? ' in a duffel, doubled' : '';
-  if (r.amb.length) return `${you(r.win)} cracked it, but ${names(r.amb).replace(/\bYou\b/, 'you')} stole ${money(r.take)}${r.amb.length > 1 ? ' and split it' : ''}.`;
-  return `${you(r.win)} took ${money(r.take)}${how}.`;
+  const how = ids.length > 1 ? ' with a candy cane' : g === 'duffel' ? ' in a sack, doubled' : '';
+  if (r.amb.length) return `${you(r.win)} got in, but ${names(r.amb).replace(/\bYou\b/, 'you')} stole ${count(r.take)}${r.amb.length > 1 ? ' and split it' : ''}.`;
+  return `${you(r.win)} took ${count(r.take)}${how}.`;
 }
 
 function board(s, gain) {
   return `<ol class="board">${E.ranking(s).map((p) => {
     const rank = 1 + s.players.filter((q) => q.cash > p.cash).length;
-    return `<li class="${p.id === me.id ? 'me' : ''}"><span class="num">${rank}</span>${crook(p.av)}<span class="nm">${esc(p.name)}</span><span class="gain">${gain?.[p.id] ? `+${money(gain[p.id])}` : ''}</span><span class="num">${money(p.cash)}</span></li>`;
+    return `<li class="${p.id === me.id ? 'me' : ''}"><span class="num">${rank}</span>${crook(p.av)}<span class="nm">${esc(p.name)}</span><span class="gain">${gain?.[p.id] ? `+${num(gain[p.id])}` : ''}</span><span class="num">${gifts(p.cash)}</span></li>`;
   }).join('')}</ol>`;
 }
 
@@ -258,8 +261,8 @@ function reveal(s) {
     const elapsed = Math.max(0, revealLength(s) - room.left);
     show = { key, start: Date.now() - elapsed, step: -1, busy: busy.length };
     talk = null;
-    put($('top'), `<div class="bar"><h2>Lights on!</h2></div>`);
-    put($('main'), `${busy.map((r) => `<section class="scene">${place(r.v)}<div class="what"><div class="title">${E.VAULTS[r.v]}, ${money(r.loot)}</div>
+    put($('top'), `${lights}<div class="bar"><h2>Lights on!</h2></div>`);
+    put($('main'), `${busy.map((r) => `<section class="scene">${place(r.v)}<div class="what"><div class="title">${E.VAULTS[r.v]} <span class="amt">${gifts(r.loot)}</span></div>
       <div class="who">${[...r.crooks, ...r.amb.map((id) => ({ id, g: 'ambush' }))].map((c, i) =>
         `<span style="--i:${i}" class="${(r.amb.length && r.win ? r.amb.includes(c.id) : c.id === r.win) ? '' : 'out'}">${face(c.id)}<span class="nm">${you(c.id)}</span>${c.g ? tool(c.g) : ''}</span>`).join('')}</div>
       <p class="out-line">${outcome(r)}</p></div></section>`).join('') || '<h2>Nobody turned up</h2>'}<div class="after" id="after" hidden></div>`);
@@ -287,7 +290,7 @@ function reveal(s) {
     const quiet = [];
     if (lied.length) quiet.push(`${and(lied.map(you))} lied about where ${lied.length === 1 && lied[0] === me.id ? 'you were' : 'they were'} going.`);
     if (slept.length) quiet.push(`${and(slept.map(you))} didn’t pick in time.`);
-    after.innerHTML = `${room.player ? `<div class="num mine">${got ? `You got ${money(got)}` : 'You got nothing'}</div>` : ''}
+    after.innerHTML = `${room.player ? `<div class="num mine">${got ? `You got ${gifts(got)}` : 'You got coal'}</div>` : ''}
       ${quiet.map((q) => `<p><strong>${q}</strong></p>`).join('')}${board(s, gain)}`;
     settle = true;
   }
@@ -304,18 +307,18 @@ function end(s) {
   const first = screen(`end${s.game}`);
   const rank = E.ranking(s);
   const champs = rank.filter((p) => p.cash === rank[0].cash);
-  if (first) announce(`${and(champs.map((p) => p.name))} won with ${money(rank[0].cash)}`);
+  if (first) announce(`${and(champs.map((p) => p.name))} won with ${count(rank[0].cash)}`);
   const a = E.awards(s);
   const times = (n) => (n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`);
   const list = [
-    [a.liar, 'Biggest liar', (n) => `lied ${times(n)}`],
+    [a.liar, 'Top of the naughty list', (n) => `lied ${times(n)}`],
     [a.clash, 'Worst timing', (n) => `clashed ${times(n)}`],
-    [a.haul, 'Biggest haul', (n) => `took ${money(n)} in one go`],
-    [a.ambush, 'Best ambush', (n) => `struck ${times(n)}`],
+    [a.haul, 'Biggest haul', (n) => `took ${count(n)} in one go`],
+    [a.ambush, 'Sneakiest snowman', (n) => `struck ${times(n)}`],
   ].filter(([x]) => x && x.who.length <= 3);
-  put($('top'), offline());
+  put($('top'), offline() + lights);
   put($('main'), `<div class="champ"><div class="faces2">${champs.slice(0, 3).map((p) => crook(p.av)).join('')}</div>
-      <h2>${and(champs.map((p) => esc(p.name)))} got away with it</h2><div class="num">${money(rank[0].cash)}</div></div>
+      <h2>${and(champs.map((p) => esc(p.name)))} got away with it</h2><div class="num">${gifts(rank[0].cash)}</div></div>
     <div class="awards">${list.map(([x, t, f]) => `<div><div class="row" style="gap:2px">${x.who.map(face).join('')}</div><strong>${t}</strong>${and(x.who.map(nameOf))} ${f(x.n)}</div>`).join('')}</div>
     ${board(s)}`);
   put($('tray'), `<div class="row">${btn('lobby', 'Back to lobby', { cls: 'second' })}${btn('start', 'Play again', { off: s.players.filter((p) => p.on).length < E.MIN_PLAYERS })}</div>`);
@@ -327,18 +330,18 @@ function sheet(html) {
   if (!$('sheet').open) $('sheet').showModal();
 }
 const help = () => sheet(`<div class="stack"><h2>How to play</h2>
-  <p><strong>Eight jobs. Most money at the end wins.</strong></p>
-  <p>Each job, everyone secretly picks a vault at the same time. If you’re the only one there, you take all the loot. If anyone else shows up, you clash and nobody gets paid.</p>
-  <p>Loot nobody takes stays put, and more is added next time.</p>
+  <p><strong>Eight jobs. Most presents at the end wins.</strong></p>
+  <p>Each job, everyone secretly picks a place in Santa’s village to rob. If you’re the only one there, you take all the presents. If anyone else shows up, you clash and nobody gets anything.</p>
+  <p>Presents nobody takes stay put, and more are added next time.</p>
   <p>Before you lock in, you can tell everyone where you’re going. You’re allowed to lie.</p>
   <div><strong>You have three gadgets. Each works once per game, one per job.</strong>
   <ul>${E.GEAR.map((g) => `<li>${tool(g)}<span><strong>${GEAR[g].name}.</strong> ${GEAR[g].does}</span></li>`).join('')}</ul></div>
-  <p>New loot is doubled on the last job.</p>${btn('close', 'Got it')}</div>`);
+  <p>New presents are doubled on the last job.</p>${btn('close', 'Got it')}</div>`);
 const talkSheet = () => sheet(`<h2>Say something</h2><div class="lines">${LINES.map((l, i) => `<button type="button" data-act="say" data-arg="${i}">${l}</button>`).join('')}</div>${btn('close', 'Never mind', { cls: 'second' })}`);
 
 async function share() {
   const url = `${location.origin}${location.pathname}#${code}`;
-  const text = 'We’re robbing a vault. Join on your phone:';
+  const text = 'We’re robbing Santa’s village. Join on your phone:';
   if (navigator.share && matchMedia('(pointer: coarse)').matches) {
     try { await navigator.share({ title: 'Too Many Crooks', text, url }); return; } catch (e) { if (e.name === 'AbortError') return; }
   }
